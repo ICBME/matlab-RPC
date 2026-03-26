@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package matlab.runtime;
+
+service MatlabRuntimeService {
+  rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
+  rpc ExecuteCode(ExecuteCodeRequest) returns (ExecuteCodeResponse);
+  rpc GetExecution(GetExecutionRequest) returns (GetExecutionResponse);
+  rpc CancelExecution(CancelExecutionRequest) returns (CancelExecutionResponse);
+  rpc GetVariables(GetVariablesRequest) returns (GetVariablesResponse);
+  rpc GetVariableDetail(GetVariableDetailRequest) returns (GetVariableDetailResponse);
+  rpc CloseSession(CloseSessionRequest) returns (CloseSessionResponse);
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message CreateSessionRequest {
+  string workspace_dir = 1;
+  repeated string startup_code = 2;
+  int32 idle_ttl_sec = 3;
+}
+
+message CreateSessionResponse {
+  string session_id = 1;
+  string matlab_version = 2;
+  int64 pid = 3;
+}
+
+message ExecuteCodeRequest {
+  string session_id = 1;
+  string code = 2;
+  bool async_mode = 3;
+  int32 timeout_sec = 4;
+}
+
+message ExecuteCodeResponse {
+  bool success = 1;
+  string stdout = 2;
+  string stderr = 3;
+  string error_message = 4;
+  string execution_id = 5;
+  string state = 6;
+}
+
+message GetExecutionRequest {
+  string session_id = 1;
+  string execution_id = 2;
+}
+
+message GetExecutionResponse {
+  string state = 1;
+  bool success = 2;
+  string stdout = 3;
+  string stderr = 4;
+  string error_message = 5;
+}
+
+message CancelExecutionRequest {
+  string session_id = 1;
+  string execution_id = 2;
+}
+
+message CancelExecutionResponse {
+  bool cancelled = 1;
+  string state = 2;
+  string message = 3;
+}
+
+message GetVariablesRequest {
+  string session_id = 1;
+}
+
+message VariableInfo {
+  string name = 1;
+  string class_name = 2;
+  string size = 3;
+  string preview = 4;
+}
+
+message GetVariablesResponse {
+  repeated VariableInfo variables = 1;
+}
+
+message GetVariableDetailRequest {
+  string session_id = 1;
+  string variable_name = 2;
+}
+
+message GetVariableDetailResponse {
+  string output = 1;
+}
+
+message CloseSessionRequest {
+  string session_id = 1;
+}
+
+message CloseSessionResponse {
+  bool success = 1;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  string service_status = 1;
+  string matlab_version = 2;
+  int32 session_count = 3;
+  int32 max_sessions = 4;
+  repeated SessionHealth sessions = 5;
+}
+
+message SessionHealth {
+  string session_id = 1;
+  int64 pid = 2;
+  string state = 3;
+  double cpu_percent = 4;
+  uint64 memory_rss = 5;
+}

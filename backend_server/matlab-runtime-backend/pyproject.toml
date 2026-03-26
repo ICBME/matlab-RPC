@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "matlab-runtime-backend"
+version = "0.1.0"
+description = "uv entrypoint project for matlab_runtime_service"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "grpcio>=1.78.0",
+    "grpcio-tools>=1.78.0",
+    "psutil>=7.2.2",
+    "pytest>=9.0.2",
+]
+
+[project.scripts]
+matlab-runtime-backend = "main:main"
+
+[tool.hatch.build.targets.wheel]
+include = ["main.py", "README.md"]
